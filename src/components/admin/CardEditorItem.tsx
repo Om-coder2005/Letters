@@ -29,7 +29,6 @@ export function CardEditorItem({
   onDelete,
 }: CardEditorItemProps) {
   const [type, setType] = useState<CardType>(card.type);
-  const [isClosing, setIsClosing] = useState(card.isClosing);
   const [title, setTitle] = useState(card.title);
   const [body, setBody] = useState(card.body);
   const [caption, setCaption] = useState(card.caption ?? "");
@@ -46,7 +45,6 @@ export function CardEditorItem({
 
   const isDirty =
     type !== card.type ||
-    isClosing !== card.isClosing ||
     title !== card.title ||
     body !== card.body ||
     (caption || null) !== (card.caption || null) ||
@@ -57,9 +55,9 @@ export function CardEditorItem({
     setSavedNotice(false);
     try {
       await onSave(card.id, {
-        type,
-        isClosing,
-        title,
+        type: imagePath ? "image" : type,
+        isClosing: false,
+        title: title.trim() || "Personal Note",
         body,
         caption: caption.trim() ? caption.trim() : null,
         imagePath,
@@ -109,9 +107,11 @@ export function CardEditorItem({
           error?: string;
         };
         if (xhr.status >= 200 && xhr.status < 300 && res.imagePath) {
+          setType("image");
           setImagePath(res.imagePath);
           setSignedUrl(res.signedUrl ?? null);
           await onSave(card.id, {
+            type: "image",
             imagePath: res.imagePath,
             signedImageUrl: res.signedUrl ?? null,
           });
@@ -138,41 +138,35 @@ export function CardEditorItem({
     const currentPath = imagePath;
     setImagePath(null);
     setSignedUrl(null);
+    setType("text");
     await fetch("/api/admin/media/upload", {
       method: "DELETE",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ imagePath: currentPath }),
     });
-    await onSave(card.id, { imagePath: null, signedImageUrl: null });
+    await onSave(card.id, {
+      type: "text",
+      imagePath: null,
+      signedImageUrl: null,
+    });
   }
 
   return (
-    <article className="rounded-[4px] bg-[var(--paper-ivory)] border border-[var(--hairline)] p-5 space-y-4">
-      {/* Card Header Controls */}
+    <article className="rounded-[6px] bg-[var(--paper-ivory)] border border-[var(--hairline)] p-5 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--hairline)]/70 pb-3">
         <div className="flex items-center gap-3">
           <span className="font-hand text-lg text-[var(--postal-blue)]">
-            Card {String(index + 1).padStart(2, "0")}
+            Card no. {index + 1}
           </span>
           <select
-            aria-label="Card type"
-            value={isClosing ? "closing" : type}
-            onChange={(e) => {
-              const val = e.target.value;
-              if (val === "closing") {
-                setType("text");
-                setIsClosing(true);
-              } else {
-                setType(val as CardType);
-                setIsClosing(false);
-              }
-            }}
-            className="rounded-[3px] border border-[var(--hairline)] bg-[var(--paper-cream)] px-2.5 py-1 text-xs font-medium text-[var(--ink-charcoal)]"
+            aria-label="Note style"
+            value={type}
+            onChange={(e) => setType(e.target.value as CardType)}
+            className="rounded-[4px] border border-[var(--hairline)] bg-[var(--paper-cream)] px-2.5 py-1 text-xs font-medium text-[var(--ink-charcoal)]"
           >
-            <option value="text">Text Card</option>
-            <option value="image">Image Card</option>
-            <option value="quote">Quote Card</option>
-            <option value="closing">Closing Card</option>
+            <option value="text">Note</option>
+            <option value="image">Note + Photo</option>
+            <option value="quote">Quote</option>
           </select>
         </div>
 
@@ -181,8 +175,8 @@ export function CardEditorItem({
             type="button"
             disabled={index === 0}
             onClick={() => onMove(index, -1)}
-            aria-label="Move card up"
-            className="px-2 py-1 rounded-[3px] border border-[var(--hairline)] text-xs disabled:opacity-35 cursor-pointer"
+            aria-label="Move note up"
+            className="px-2 py-1 rounded-[4px] border border-[var(--hairline)] text-xs disabled:opacity-35 cursor-pointer"
           >
             ↑
           </button>
@@ -190,8 +184,8 @@ export function CardEditorItem({
             type="button"
             disabled={index === total - 1}
             onClick={() => onMove(index, 1)}
-            aria-label="Move card down"
-            className="px-2 py-1 rounded-[3px] border border-[var(--hairline)] text-xs disabled:opacity-35 cursor-pointer"
+            aria-label="Move note down"
+            className="px-2 py-1 rounded-[4px] border border-[var(--hairline)] text-xs disabled:opacity-35 cursor-pointer"
           >
             ↓
           </button>
@@ -200,7 +194,7 @@ export function CardEditorItem({
               <button
                 type="button"
                 onClick={() => onDelete(card.id)}
-                className="px-2.5 py-1 rounded-[3px] bg-[var(--terracotta)] text-[var(--paper-ivory)] text-xs font-medium cursor-pointer"
+                className="px-2.5 py-1 rounded-[4px] bg-[var(--terracotta)] text-[var(--paper-ivory)] text-xs font-medium cursor-pointer"
               >
                 Delete
               </button>
@@ -216,106 +210,107 @@ export function CardEditorItem({
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="px-2.5 py-1 rounded-[3px] border border-[var(--hairline)] text-xs text-[var(--ink-muted)] hover:text-[var(--terracotta-deep)] ml-1 cursor-pointer"
+              className="px-2.5 py-1 rounded-[4px] border border-[var(--hairline)] text-xs text-[var(--ink-muted)] hover:text-[var(--terracotta-deep)] ml-1 cursor-pointer"
             >
-              Remove
+              Delete
             </button>
           )}
         </div>
       </div>
 
-      {/* Card Fields */}
       <div className="space-y-3">
         <div>
-          <label className="block text-xs font-medium mb-1">Title</label>
+          <label className="block text-xs font-medium mb-1">
+            Heading (Optional)
+          </label>
           <input
             type="text"
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full rounded-[3px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm"
+            className="w-full rounded-[4px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm"
           />
         </div>
 
-        {type === "image" && !isClosing ? (
-          <div className="rounded-[3px] border border-[var(--hairline)] bg-[var(--paper-cream)]/60 p-3.5 space-y-3">
-            <div className="flex items-center justify-between gap-3">
-              <span className="text-xs font-medium text-[var(--ink-charcoal)]">
-                Private Photograph (JPEG/PNG/WEBP, max 5 MB)
-              </span>
-              {imagePath ? (
-                <button
-                  type="button"
-                  onClick={handleRemoveImage}
-                  className="text-xs text-[var(--terracotta-deep)] hover:underline cursor-pointer"
-                >
-                  Remove Photo
-                </button>
-              ) : null}
-            </div>
-
-            {signedUrl ? (
-              <div className="w-full max-w-xs rounded-[2px] overflow-hidden border border-[var(--hairline)] bg-white">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={signedUrl}
-                  alt={caption || title}
-                  className="w-full aspect-[16/10] object-cover"
-                />
-              </div>
-            ) : null}
-
-            {uploadProgress !== null ? (
-              <div className="space-y-1">
-                <div className="h-1.5 w-full bg-[var(--hairline)] rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-[var(--postal-blue)] transition-all"
-                    style={{ width: `${uploadProgress}%` }}
-                  />
-                </div>
-                <p className="text-[11px] text-[var(--ink-muted)]">
-                  Uploading… {uploadProgress}%
-                </p>
-              </div>
-            ) : (
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                onChange={handleFileSelect}
-                className="block text-xs text-[var(--ink-muted)] file:mr-3 file:py-1.5 file:px-3 file:rounded-[3px] file:border file:border-[var(--hairline)] file:bg-[var(--paper-ivory)] file:text-xs file:font-medium file:text-[var(--ink-charcoal)] file:cursor-pointer"
-              />
-            )}
-
-            {uploadError ? (
-              <p className="text-xs text-[var(--terracotta-deep)]">
-                {uploadError}
-              </p>
-            ) : null}
-          </div>
-        ) : null}
-
         <div>
           <label className="block text-xs font-medium mb-1">
-            {type === "quote" ? "Quote Text" : "Body"}
+            {type === "quote" ? "Quote" : "Message"}
           </label>
           <textarea
             rows={4}
             value={body}
             onChange={(e) => setBody(e.target.value)}
-            className="w-full rounded-[3px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm font-serif"
+            className="w-full rounded-[4px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm font-serif"
           />
+        </div>
+
+        {/* Optional Photo Section */}
+        <div className="rounded-[4px] border border-[var(--hairline)] bg-[var(--paper-cream)]/60 p-3.5 space-y-2.5">
+          <div className="flex items-center justify-between gap-3">
+            <span className="text-xs font-medium text-[var(--ink-charcoal)]">
+              Optional Photo (JPEG/PNG/WEBP, max 5 MB)
+            </span>
+            {imagePath ? (
+              <button
+                type="button"
+                onClick={handleRemoveImage}
+                className="text-xs text-[var(--terracotta-deep)] hover:underline cursor-pointer"
+              >
+                Remove Photo
+              </button>
+            ) : null}
+          </div>
+
+          {signedUrl ? (
+            <div className="w-full max-w-xs rounded-[3px] overflow-hidden border border-[var(--hairline)] bg-white">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={signedUrl}
+                alt={caption || title}
+                className="w-full aspect-[16/10] object-cover"
+              />
+            </div>
+          ) : null}
+
+          {uploadProgress !== null ? (
+            <div className="space-y-1">
+              <div className="h-1.5 w-full bg-[var(--hairline)] rounded-full overflow-hidden">
+                <div
+                  className="h-full bg-[var(--postal-blue)] transition-all"
+                  style={{ width: `${uploadProgress}%` }}
+                />
+              </div>
+              <p className="text-[11px] text-[var(--ink-muted)]">
+                Uploading… {uploadProgress}%
+              </p>
+            </div>
+          ) : (
+            <label className="inline-flex items-center gap-2 text-xs text-[var(--postal-blue)] hover:underline cursor-pointer">
+              <span>{imagePath ? "Replace Photo" : "+ Upload Optional Photo"}</span>
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </label>
+          )}
+
+          {uploadError ? (
+            <p className="text-xs text-[var(--terracotta-deep)]">
+              {uploadError}
+            </p>
+          ) : null}
         </div>
 
         <div>
           <label className="block text-xs font-medium mb-1">
-            {type === "quote"
-              ? "Attribution (Optional)"
-              : "Caption / Subtitle (Optional)"}
+            Photo Caption or Tag (Optional)
           </label>
           <input
             type="text"
             value={caption}
             onChange={(e) => setCaption(e.target.value)}
-            className="w-full rounded-[3px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm"
+            className="w-full rounded-[4px] border border-[var(--hairline)] bg-white/80 px-3 py-2 text-sm"
           />
         </div>
       </div>
@@ -328,9 +323,9 @@ export function CardEditorItem({
           type="button"
           disabled={saving || !isDirty}
           onClick={handleSave}
-          className="px-4 py-1.5 rounded-[3px] bg-[var(--postal-blue)] hover:bg-[var(--postal-blue-deep)] text-[var(--paper-ivory)] text-xs font-medium disabled:opacity-45 cursor-pointer"
+          className="px-4 py-1.5 rounded-[4px] bg-[var(--postal-blue)] hover:bg-[var(--postal-blue-deep)] text-[var(--paper-ivory)] text-xs font-medium disabled:opacity-45 cursor-pointer"
         >
-          {saving ? "Saving…" : "Save Card"}
+          {saving ? "Saving…" : "Save Changes"}
         </button>
       </div>
     </article>

@@ -40,8 +40,8 @@ export function OneTimeLinkBanner({
             Private Link Ready · Copy Now
           </p>
           <p className="text-xs text-[var(--ink-charcoal)] mt-0.5">
-            Unique correspondence link for <strong>{recipientName}</strong>.
-            For security, this link is only displayed once.
+            Private link for <strong>{recipientName}</strong>. For security,
+            this link is only displayed once.
           </p>
         </div>
         <button

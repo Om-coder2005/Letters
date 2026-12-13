@@ -344,7 +344,7 @@ test("12. All Phase 3 Admin API routes enforce ensureAdminApiReady() and never l
   assert.match(adminServiceSrc, /Never include token_hash in any admin DTO/);
   assert.match(
     adminServiceSrc,
-    /Cannot publish a letter with zero cards/
+    /Add at least one note before publishing/
   );
 });
 

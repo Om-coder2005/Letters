@@ -31,12 +31,12 @@ export const collectionInputSchema = z.object({
 });
 
 export const recipientInputSchema = z.object({
-  collectionId: z.string().uuid(),
+  collectionId: z.string().uuid().optional(),
   name: z.string().trim().min(1).max(120),
-  roleOrTitle: z.string().trim().max(120).default(""),
-  envelopeNote: z.string().trim().max(280).default(""),
-  salutation: z.string().trim().min(1).max(120),
-  signature: z.string().trim().min(1).max(200),
+  roleOrTitle: z.string().trim().max(120).optional().default(""),
+  envelopeNote: z.string().trim().max(280).optional().default(""),
+  salutation: z.string().trim().min(1).max(120).optional(),
+  signature: z.string().trim().min(1).max(200).optional(),
   status: publishStatusSchema.default("draft"),
   tokenExpiresAt: z.string().datetime().nullable().optional(),
 });

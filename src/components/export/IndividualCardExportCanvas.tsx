@@ -97,7 +97,7 @@ export function IndividualCardExportCanvas({
                 </div>
               ) : null}
 
-              <p className="font-serif text-[32px] leading-[1.65] text-[#23201D]/90">
+              <p className="font-serif text-[32px] leading-[1.65] text-[#23201D]/90 whitespace-pre-line break-words">
                 {card.body}
               </p>
 

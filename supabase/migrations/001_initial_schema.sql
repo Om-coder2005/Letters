@@ -97,6 +97,9 @@ REVOKE ALL ON public.collections FROM anon;
 REVOKE ALL ON public.recipients FROM anon;
 REVOKE ALL ON public.cards FROM anon;
 
+-- Ensure server-only service_role has full access
+GRANT ALL ON public.collections, public.recipients, public.cards TO service_role;
+
 -- Authenticated creator policies (creator-only Supabase Auth)
 DROP POLICY IF EXISTS "Authenticated admin full access on collections" ON public.collections;
 CREATE POLICY "Authenticated admin full access on collections"

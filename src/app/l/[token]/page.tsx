@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { LetterUnavailable } from "@/components/experience/LetterUnavailable";
 import { RecipientExperience } from "@/components/experience/RecipientExperience";
 import { SAMPLE_LETTER } from "@/data/sampleLetters";
@@ -20,6 +21,7 @@ async function RecipientLetterLoader({
 }: {
   params: Promise<{ token: string }>;
 }) {
+  await connection();
   const { token } = await params;
 
   // Preserve Phase 1 interactive prototype at /l/demo

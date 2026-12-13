@@ -14,7 +14,6 @@ interface LetterCardProps {
   salutation: string;
   signature: string;
   isFirstCard?: boolean;
-  onReturnToEnvelope?: () => void;
   className?: string;
 }
 
@@ -25,7 +24,6 @@ export function LetterCard({
   salutation,
   signature,
   isFirstCard = false,
-  onReturnToEnvelope,
   className = "",
 }: LetterCardProps) {
   return (
@@ -36,11 +34,7 @@ export function LetterCard({
       className={className}
     >
       {card.isClosing ? (
-        <ClosingCard
-          card={card}
-          signature={signature}
-          onReturnToEnvelope={onReturnToEnvelope}
-        />
+        <ClosingCard card={card} signature={signature} />
       ) : card.type === "image" ? (
         <ImageCard card={card} />
       ) : card.type === "quote" ? (

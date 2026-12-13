@@ -26,17 +26,17 @@ export function AdminHeader({ breadcrumbs = [], userEmail }: AdminHeaderProps) {
 
   return (
     <header className="sticky top-0 z-30 border-b border-[var(--hairline)] bg-[var(--paper-ivory)]/95 backdrop-blur-xs">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 h-15 flex items-center justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Link
             href="/admin"
             className="flex items-center gap-2.5 text-[var(--ink-charcoal)] hover:text-[var(--postal-blue)] transition-colors shrink-0"
           >
             <span className="w-7 h-7 rounded-full bg-[var(--terracotta)] text-[var(--paper-ivory)] font-serif text-xs font-semibold flex items-center justify-center">
-              P&amp;P
+              P
             </span>
-            <span className="font-serif text-lg font-medium tracking-tight hidden sm:inline">
-              Correspondence Desk
+            <span className="font-serif text-lg font-medium tracking-tight">
+              PivotNPress Notes
             </span>
           </Link>
 
@@ -72,7 +72,7 @@ export function AdminHeader({ breadcrumbs = [], userEmail }: AdminHeaderProps) {
             target="_blank"
             className="text-xs text-[var(--postal-blue)] hover:underline hidden sm:inline"
           >
-            View Prototype ↗
+            View Sample ↗
           </Link>
           {userEmail ? (
             <span className="text-xs text-[var(--ink-muted)] hidden md:inline">

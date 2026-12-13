@@ -20,7 +20,7 @@ export function TextCard({ card, salutation }: TextCardProps) {
         {card.title}
       </h2>
 
-      <p className="font-serif text-[15px] sm:text-[17px] leading-[1.7] text-[var(--ink-charcoal)]/90">
+      <p className="font-serif text-[15px] sm:text-[17px] leading-[1.7] text-[var(--ink-charcoal)]/90 whitespace-pre-line break-words">
         {card.body}
       </p>
 

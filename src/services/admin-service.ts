@@ -39,6 +39,66 @@ function mapRecipientSummary(
   };
 }
 
+export async function ensureDefaultCollection(): Promise<CollectionRow> {
+  const supabase = createSupabaseAdminClient();
+  const { data: existing } = await supabase
+    .from("collections")
+    .select("*")
+    .order("created_at", { ascending: true })
+    .limit(1)
+    .maybeSingle<CollectionRow>();
+
+  if (existing) {
+    if (existing.status !== "published") {
+      const { data: published } = await supabase
+        .from("collections")
+        .update({ status: "published" })
+        .eq("id", existing.id)
+        .select("*")
+        .single<CollectionRow>();
+      if (published) return published;
+    }
+    return existing;
+  }
+
+  return createCollection({
+    title: "PivotNPress — Year One",
+    slug: "pivotnpress-year-one",
+    description: "Personal first-anniversary notes from PivotNPress.",
+    status: "published",
+    postmarkDate: "YEAR 01",
+    postmarkLocation: "PIVOTNPRESS",
+  });
+}
+
+export async function listAllPeople(): Promise<AdminRecipientSummary[]> {
+  const supabase = createSupabaseAdminClient();
+  const { data: recipients } = await supabase
+    .from("recipients")
+    .select("*")
+    .order("updated_at", { ascending: false })
+    .returns<RecipientRow[]>();
+
+  const recList = recipients ?? [];
+  const recIds = recList.map((r) => r.id);
+
+  let cardCounts = new Map<string, number>();
+  if (recIds.length > 0) {
+    const { data: cards } = await supabase
+      .from("cards")
+      .select("recipient_id")
+      .in("recipient_id", recIds)
+      .returns<Array<{ recipient_id: string }>>();
+
+    cardCounts = (cards ?? []).reduce((map, row) => {
+      map.set(row.recipient_id, (map.get(row.recipient_id) ?? 0) + 1);
+      return map;
+    }, new Map<string, number>());
+  }
+
+  return recList.map((r) => mapRecipientSummary(r, cardCounts.get(r.id) ?? 0));
+}
+
 export async function getDashboardOverview(): Promise<{
   collections: AdminCollectionSummary[];
   recentActivity: AdminActivityItem[];
@@ -217,15 +277,18 @@ export async function getCollectionWithRecipients(collectionId: string): Promise
 }
 
 export async function createRecipientWithToken(input: {
-  collectionId: string;
+  collectionId?: string;
   name: string;
-  roleOrTitle: string;
-  envelopeNote: string;
-  salutation: string;
-  signature: string;
+  roleOrTitle?: string;
+  envelopeNote?: string;
+  salutation?: string;
+  signature?: string;
   status: PublishStatus;
   tokenExpiresAt?: string | null;
 }): Promise<{ recipient: AdminRecipientSummary; rawToken: string }> {
+  const resolvedCollectionId =
+    input.collectionId ?? (await ensureDefaultCollection()).id;
+  const firstName = input.name.trim().split(/\s+/)[0] || input.name.trim();
   const rawToken = generateRecipientToken();
   const tokenHash = hashRecipientToken(rawToken);
 
@@ -233,12 +296,12 @@ export async function createRecipientWithToken(input: {
   const { data, error } = await supabase
     .from("recipients")
     .insert({
-      collection_id: input.collectionId,
-      name: input.name,
-      role_or_title: input.roleOrTitle,
-      envelope_note: input.envelopeNote,
-      salutation: input.salutation,
-      signature: input.signature,
+      collection_id: resolvedCollectionId,
+      name: input.name.trim(),
+      role_or_title: input.roleOrTitle ?? "",
+      envelope_note: input.envelopeNote ?? "",
+      salutation: input.salutation ?? `Hey ${firstName},`,
+      signature: input.signature ?? "— PivotNPress",
       status: input.status,
       token_hash: tokenHash,
       token_expires_at: input.tokenExpiresAt ?? null,
@@ -339,8 +402,23 @@ export async function updateRecipient(
 
     if (!count || count < 1) {
       throw new Error(
-        "Cannot publish a letter with zero cards. Add at least one card first."
+        "Add at least one note before publishing."
       );
+    }
+
+    // Ensure parent collection is published so the recipient link works immediately
+    const { data: recRow } = await supabase
+      .from("recipients")
+      .select("collection_id")
+      .eq("id", recipientId)
+      .maybeSingle<{ collection_id: string }>();
+
+    if (recRow?.collection_id) {
+      await supabase
+        .from("collections")
+        .update({ status: "published" })
+        .eq("id", recRow.collection_id)
+        .eq("status", "draft");
     }
   }
 

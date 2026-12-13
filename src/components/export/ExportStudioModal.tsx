@@ -151,10 +151,10 @@ export function ExportStudioModal({
         <div className="flex items-center justify-between px-5 sm:px-6 py-4 border-b border-[var(--hairline)] bg-[var(--paper-cream)]/60">
           <div>
             <p className="text-[10px] tracking-[0.18em] uppercase text-[var(--postal-blue)] font-semibold">
-              Keepsake Studio
+              Share Note
             </p>
             <h2 className="font-serif text-xl font-medium text-[var(--ink-charcoal)]">
-              Save or Share a Letter Card
+              Save or Share as Image
             </h2>
           </div>
           <button
@@ -203,7 +203,7 @@ export function ExportStudioModal({
                       : "border-[var(--hairline)] bg-white/70 text-[var(--ink-charcoal)]"
                   }`}
                 >
-                  <span className="block font-semibold">Individual Card</span>
+                  <span className="block font-semibold">Note Card</span>
                   <span className="text-[10px] opacity-80">1080 × 1350 PNG</span>
                 </button>
               </div>
@@ -303,8 +303,7 @@ export function ExportStudioModal({
             </div>
 
             <p className="text-[11px] text-[var(--ink-muted)] leading-relaxed">
-              Your private correspondence link is never included in exported
-              images.
+              Your private link is never included in exported images.
             </p>
           </div>
 
