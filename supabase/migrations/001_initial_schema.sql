@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS public.collections (
 
 CREATE INDEX IF NOT EXISTS idx_collections_status ON public.collections (status);
 
+DROP TRIGGER IF EXISTS trg_collections_updated_at ON public.collections;
 CREATE TRIGGER trg_collections_updated_at
   BEFORE UPDATE ON public.collections
   FOR EACH ROW
@@ -56,6 +57,7 @@ CREATE TABLE IF NOT EXISTS public.recipients (
 CREATE INDEX IF NOT EXISTS idx_recipients_collection_id ON public.recipients (collection_id);
 CREATE INDEX IF NOT EXISTS idx_recipients_status ON public.recipients (status);
 
+DROP TRIGGER IF EXISTS trg_recipients_updated_at ON public.recipients;
 CREATE TRIGGER trg_recipients_updated_at
   BEFORE UPDATE ON public.recipients
   FOR EACH ROW
@@ -79,6 +81,7 @@ CREATE TABLE IF NOT EXISTS public.cards (
 
 CREATE INDEX IF NOT EXISTS idx_cards_recipient_order ON public.cards (recipient_id, order_index);
 
+DROP TRIGGER IF EXISTS trg_cards_updated_at ON public.cards;
 CREATE TRIGGER trg_cards_updated_at
   BEFORE UPDATE ON public.cards
   FOR EACH ROW
@@ -95,6 +98,7 @@ REVOKE ALL ON public.recipients FROM anon;
 REVOKE ALL ON public.cards FROM anon;
 
 -- Authenticated creator policies (creator-only Supabase Auth)
+DROP POLICY IF EXISTS "Authenticated admin full access on collections" ON public.collections;
 CREATE POLICY "Authenticated admin full access on collections"
   ON public.collections
   FOR ALL
@@ -102,6 +106,7 @@ CREATE POLICY "Authenticated admin full access on collections"
   USING (auth.uid() IS NOT NULL)
   WITH CHECK (auth.uid() IS NOT NULL);
 
+DROP POLICY IF EXISTS "Authenticated admin full access on recipients" ON public.recipients;
 CREATE POLICY "Authenticated admin full access on recipients"
   ON public.recipients
   FOR ALL
@@ -109,6 +114,7 @@ CREATE POLICY "Authenticated admin full access on recipients"
   USING (auth.uid() IS NOT NULL)
   WITH CHECK (auth.uid() IS NOT NULL);
 
+DROP POLICY IF EXISTS "Authenticated admin full access on cards" ON public.cards;
 CREATE POLICY "Authenticated admin full access on cards"
   ON public.cards
   FOR ALL
@@ -132,6 +138,7 @@ ON CONFLICT (id) DO UPDATE SET
 
 -- Storage RLS: Only authenticated admin can insert/update/delete/select directly;
 -- recipients receive short-lived server-generated signed URLs.
+DROP POLICY IF EXISTS "Authenticated admin manage letter-images" ON storage.objects;
 CREATE POLICY "Authenticated admin manage letter-images"
   ON storage.objects
   FOR ALL
