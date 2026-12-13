@@ -1,0 +1,57 @@
+import type { RecipientLetter } from "@/types/letter";
+
+export const SAMPLE_LETTER: RecipientLetter = {
+  id: "sample-alex-mercer",
+  collectionTitle: "Letters From The First Year",
+  recipientName: "Alex Mercer",
+  recipientRole: "Founding Contributor & Matchday Essayist",
+  envelopeNote: "For the late nights, sharp eyes, and belief from day one.",
+  salutation: "Dear Alex,",
+  signature: "With deepest gratitude,\nThe PivotNPress Desk",
+  postmarkDate: "DEC 09 · YR 01",
+  postmarkLocation: "PIVOTNPRESS POST",
+  cards: [
+    {
+      id: "card-1-opening",
+      orderIndex: 0,
+      type: "text",
+      title: "Opening Note",
+      body: "One year ago, PivotNPress was little more than a shared notebook, a handful of half-finished tactical diagrams, and a stubborn belief that football writing deserved room to breathe. Before there was an audience, there were the few people willing to put their name beside ours. You were one of them.",
+      caption: "Card I · First Anniversary Edition",
+    },
+    {
+      id: "card-2-appreciation",
+      orderIndex: 1,
+      type: "text",
+      title: "What You Built With Us",
+      body: "Every Tuesday deadline you met after a long shift, every margin note that sharpened a weak opening paragraph, and every quiet message saying 'send the draft over' shaped what this platform became. You never wrote for clicks—you wrote so the game would be remembered properly.",
+      caption: "Card II · Personal Appreciation",
+    },
+    {
+      id: "card-3-memory",
+      orderIndex: 2,
+      type: "image",
+      title: "Matchday Under The Floodlights",
+      body: "That rainy November evening in the old wooden press box—two cold coffees, a borrowed charger, and ninety minutes that turned into our most-read essay of the autumn.",
+      caption: "Press Box · November 2025",
+      imageUrl: "/images/memory-pitch.jpg",
+    },
+    {
+      id: "card-4-quote",
+      orderIndex: 3,
+      type: "quote",
+      title: "A Line Worth Keeping",
+      body: "Football is remembered in ninety-minute chapters, but it is kept alive by the people who care enough to write the footnotes.",
+      caption: "From your inaugural PivotNPress column",
+    },
+    {
+      id: "card-5-closing",
+      orderIndex: 4,
+      type: "text",
+      title: "Looking Toward Year Two",
+      body: "Thank you for trusting us with your voice during our very first season. Whatever stadiums, stories, and deadlines Year Two brings, there will always be a seat at the PivotNPress desk with your name on it.",
+      caption: "Card V · Closing Message",
+      isClosing: true,
+    },
+  ],
+};
